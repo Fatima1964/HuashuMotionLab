@@ -1,0 +1,17 @@
+{
+  "name": "huashu-motion-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "doctor": "om doctor",
+    "demo": "om demo",
+    "templates": "om templates"
+  },
+  "dependencies": {
+    "huashu-motion": "github:alchaincyf/huashu-motion"
+  }
+}
