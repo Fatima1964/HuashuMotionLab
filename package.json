@@ -1,17 +1,19 @@
 {
   "name": "huashu-motion-lab",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node --check app.js && node --check scripts/build.mjs",
     "doctor": "om doctor",
     "demo": "om demo",
     "templates": "om templates"
   },
-  "dependencies": {
-    "huashu-motion": "github:alchaincyf/huashu-motion"
+  "devDependencies": {
+    "huashu-motion": "git+https://github.com/alchaincyf/huashu-motion.git#69b91953e2e895c5bc1326f2012f635ced481136"
   }
 }

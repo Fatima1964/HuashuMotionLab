@@ -1,11 +1,113 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wonder Tales | Motion Lab</title><script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script><script src="vendor/om.js"></script><style>
-*{box-sizing:border-box}body{margin:0;background:#f8f4ed;color:#24334a;font:16px system-ui}header,main{max-width:1100px;margin:auto;padding:24px}h1{font-size:clamp(32px,6vw,64px);margin:0}p{line-height:1.5}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}button{cursor:pointer;border:0;border-radius:16px;padding:14px;background:#fff;color:#24334a;font:inherit;font-weight:700;box-shadow:0 3px 12px #0001}button.active{background:#253d65;color:white}.stage{margin-top:20px;position:relative;aspect-ratio:16/9;border-radius:24px;overflow:hidden;background:#253d65}svg{width:100%;height:100%;display:block}.caption{background:#fff;padding:18px;border-radius:16px;font-size:clamp(18px,3vw,28px);min-height:80px}.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.controls input{flex:1;min-width:100px}footer{padding:20px;text-align:center;color:#52647a}</style><header><small>THE MOTION LAB / STORY COLLECTION</small><h1>Wonder Tales</h1><p>Four little adventures. Choose a story and watch it come to life.</p></header><main><div class="cards" id="cards"></div><div class="stage" id="film" data-composition-id="film" data-start="0" data-width="960" data-height="540"><svg viewBox="0 0 960 540" id="art" role="img" aria-label="Animated story scene"></svg></div><p class="caption" id="caption" aria-live="polite"></p><div class="controls"><button id="play">Play</button><button id="replay">Replay</button><button id="voice">Narration off</button><input id="seek" type="range" min="0" max="24" step=".05" value="0" aria-label="Story timeline"><span id="time"></span></div></main><footer>Original stories · Huashu Motion runtime + GSAP · Illustrated motion prototype</footer><script>
-const stories=[{title:"The Little Superhero",colors:["#283963","#e9a88d"],lines:["Sam finds a shining necklace.","He presses the golden star.","His cape appears. Sam is a superhero!","He flies up to help his friends."]},{title:"Leo Finds His Roar",colors:["#90cbb4","#e8d69b"],lines:["Leo is a little lion.","He looks for his big roar.","He takes a deep breath. Roar!","Leo smiles. He has found his roar."]},{title:"Bella’s Magical Garden",colors:["#9ad8ed","#f9e5ad"],lines:["Bella the bee sees a little seed.","She brings water to the garden.","The seed grows into a beautiful flower.","Bella dances with her friends."]},{title:"The Ocean Adventure",colors:["#65c8dd","#14577c"],lines:["Tilly the turtle swims in the sea.","She sees a little fish near a rock.","Tilly helps the fish find its family.","They swim home together."]}];let current=0,tl,voice=false,previous=-1;const $=id=>document.getElementById(id);const esc=s=>s.replaceAll("&","&amp;").replaceAll("<","&lt;");const ellipse=(x,y,rx,ry,fill)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+fill+'"/>';const circle=(x,y,r,fill)=>ellipse(x,y,r,r,fill);const path=(d,fill)=>'<path d="'+d+'" fill="'+fill+'"/>';const group=(x,y,s,body,rot=0)=>'<g transform="translate('+x+' '+y+') rotate('+rot+') scale('+s+')">'+body+'</g>';const eyes=()=>ellipse(-22,-10,11,15,'#fff')+ellipse(22,-10,11,15,'#fff')+circle(-20,-8,6,'#26324a')+circle(24,-8,6,'#26324a')+path('M-12 18 Q0 33 12 18 Q0 23 -12 18','#753e39');
-function character(i,phase,t){let bob=Math.sin(t*4)*5;if(i===0){let hero=phase>=2;return group(470+(phase===3?(t-18)*50:0),300+bob-(phase===3?(t-18)*36:0),1, (hero?path('M-35 -15 Q-110 20 -145 115 Q-35 70 35 110 L40 -15Z','#c74359'):'')+path('M-32 42 L-40 112 L-8 112 L0 65 L12 112 L44 112 L34 42Z','#304e79')+ellipse(0,15,45,65,hero?'#3275c5':'#e8a849')+ellipse(-48,12,14,43,'#d99a70')+ellipse(48,phase===1?-10:12,14,43,'#d99a70')+circle(0,-74,60,'url(#skin)')+path('M-58 -78 Q-74 -145 0 -145 Q75 -145 57 -79 Q30 -120 -2 -102 Q-40 -92 -58 -78','#52322b')+group(0,-74,1,eyes())+circle(0,-4,12,'#ffe083')+(hero?path('M5 8 L-12 30 L0 30 L-5 49 L17 21 L4 21Z','#ffdc72'):'') );}
-if(i===1)return group(450+Math.sin(t*.8)*65,320+bob,1.2,ellipse(0,45,77,44,'url(#gold)')+ellipse(-42,80,22,34,'#cf8b3c')+ellipse(42,80,22,34,'#cf8b3c')+circle(0,-28,76,'#a95e35')+circle(-49,-77,22,'#db9950')+circle(49,-77,22,'#db9950')+circle(0,-28,57,'url(#gold)')+group(0,-33,1,eyes())+ellipse(0,-10,15,9,'#774333')+(phase===2?ellipse(0,15,17+Math.sin(t*10)*4,22,'#713b32'):''));
-if(i===2)return group(440+Math.sin(t*1.2)*125,235+bob*3,.95,ellipse(-38,-35,48,20,'#ffffffaa')+ellipse(38,-35,48,20,'#ffffffaa')+ellipse(0,30,50,65,'url(#gold)')+path('M-45 10 Q0 35 45 10 L49 31 Q0 54 -49 31Z','#554333')+circle(0,-30,45,'url(#gold)')+group(0,-30,.8,eyes())+path('M-20 -66 L-30 -95 L-24 -96 L-13 -70 M20 -66 L30 -95 L24 -96 L13 -70','#554333'));
-return group(420+Math.sin(t*.65)*100,280+bob*3,1.1,ellipse(-10,0,85,52,'#438e69')+ellipse(-10,-8,65,44,'#78b978')+path('M-50 -35 L-10 -8 L35 -35 L48 10 L-10 34 L-50 10Z','#569f73')+ellipse(-55,45,35,15,'#74bb8a')+ellipse(35,45,35,15,'#74bb8a')+circle(77,-14,39,'#8acb9c')+group(77,-14,.65,eyes()));}
-function draw(t){let s=stories[current],p=Math.min(3,Math.floor(t/6)),out='<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="'+s.colors[0]+'"/><stop offset="1" stop-color="'+s.colors[1]+'"/></linearGradient><radialGradient id="skin" cx=".3" cy=".2"><stop stop-color="#ffe0b5"/><stop offset="1" stop-color="#c77f56"/></radialGradient><radialGradient id="gold" cx=".3" cy=".2"><stop stop-color="#ffe59a"/><stop offset="1" stop-color="#d58c38"/></radialGradient></defs><rect width="960" height="540" fill="url(#bg)"/>';if(current===0){for(let k=0;k<12;k++){let h=60+k*37%180;out+='<rect x="'+(k*85)+'" y="'+(450-h)+'" width="72" height="'+h+'" rx="4" fill="#34476a"/>';}}else if(current===3){for(let k=0;k<18;k++)out+=circle(k*59%960,540-((t*24+k*73)%540),4+k%8,'#ffffff44');}else{out+=path('M0 400 Q230 310 480 400 T960 380 V540 H0Z','#619b77');for(let k=0;k<9;k++){let x=k*117;out+=ellipse(x,390,24,95,'#43866a');out+=circle(x,300,55,'#70b68a');}}if(current===2){for(let k=0;k<5;k++){let h=p<1?8:Math.min(100,(t-6)*12);out+=group(190+k*140,440,1,path('M-3 0 L-3 -'+h+' L3 -'+h+' L3 0Z','#387f52')+(p>=2?circle(0,-h,22,['#e77d9b','#f7c85e','#ac9be8'][k%3])+circle(0,-h,8,'#ffe9a1'):''));}}if(current===3&&p>0)out+=group(690+Math.sin(t)*25,240,1,ellipse(0,0,42,23,'#f4ad5c')+path('M-30 0 L-65 -24 L-65 24Z','#e98b57')+circle(20,-4,5,'#26324a'));out+=character(current,p,t);if(p===2)for(let k=0;k<24;k++){let a=k*2.4+t*2;out+=circle(470+Math.cos(a)*(100+k*5),270+Math.sin(a)*(70+k*3),2+k%4,'#fff0b5');} $('art').innerHTML=out;$('caption').textContent=s.lines[p];$('seek').value=t;$('time').textContent=Math.floor(t)+' / 24 s';if(p!==previous){previous=p;if(voice&&tl&&!tl.paused()&&'speechSynthesis'in window){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(s.lines[p]);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u);}}}
-function select(i){if(tl)tl.kill();if('speechSynthesis'in window)speechSynthesis.cancel();current=i;previous=-1;tl=gsap.timeline({paused:true,onComplete:()=>$('play').textContent='Play'});OM.clock(tl,draw,24);window.__timelines=window.__timelines||{};window.__timelines.film=tl;document.querySelectorAll('#cards button').forEach((b,j)=>b.classList.toggle('active',j===i));$('play').textContent='Play';}
-stories.forEach((s,i)=>{let b=document.createElement('button');b.textContent=(i+1)+'. '+s.title;b.onclick=()=>select(i);$('cards').append(b)});$('play').onclick=()=>{if(tl.paused()){if(tl.time()>=24)tl.seek(0);previous=-1;tl.play();$('play').textContent='Pause'}else{tl.pause();if('speechSynthesis'in window)speechSynthesis.cancel();$('play').textContent='Play'}};$('replay').onclick=()=>{previous=-1;tl.restart();$('play').textContent='Pause'};$('seek').oninput=e=>tl.seek(+e.target.value);$('voice').onclick=()=>{voice=!voice;previous=-1;$('voice').textContent='Narration '+(voice?'on':'off');if(!voice&&'speechSynthesis'in window)speechSynthesis.cancel()};select(0);
-</script></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9fe">
+  <meta name="description" content="Four original animated stories for little learners. Join Sam, Leo, Bella, and Tilly in the Wonder Tales story theatre.">
+  <title>Wonder Tales · Little stories, big adventures</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="story-engine.css">
+  <link rel="preload" as="image" href="assets/superhero-world.webp">
+  <link rel="preload" as="image" href="assets/characters.webp">
+  <script defer src="vendor/gsap.min.js"></script>
+  <script defer src="vendor/om.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#stories">Skip to the stories</a>
+  <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-play" viewBox="0 0 24 24"><path d="M8 5.5 19 12 8 18.5Z" fill="currentColor" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+    <symbol id="icon-replay" viewBox="0 0 24 24"><path d="M5.5 7.5A8 8 0 1 1 4 14M4 3v6h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="icon-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6M19 5v14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-previous" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6M5 5v14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-volume" viewBox="0 0 24 24"><path d="m11 5-5 4H3v6h3l5 4V5ZM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-voice" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 11v1a6 6 0 0 0 12 0v-1m-6 7v3m-3 0h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="icon-fullscreen" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-book" viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2-9-2v15c4 0 7 0 9 2m0-15c2-2 5-2 9-2v15c-4 0-7 0-9 2V6Z" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-spark" viewBox="0 0 24 24"><path d="m12 2 2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2Z" fill="currentColor"/></symbol>
+    <symbol id="icon-heart" viewBox="0 0 24 24"><path d="M12 20C8 16.7 3 13.4 3 8.8a4.8 4.8 0 0 1 9-2.2 4.8 4.8 0 0 1 9 2.2C21 13.4 16 16.7 12 20Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+  <header class="site-header wrap">
+    <a class="wordmark" href="#top" aria-label="Wonder Tales home">wonder<span>tales</span><i aria-hidden="true"></i></a>
+    <nav class="primary-nav" aria-label="Main navigation"><a href="#stories">The stories</a><a href="#about">How to watch</a></nav>
+    <a class="header-link" href="#stories"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg><span>Story library</span></a>
+  </header>
+  <main id="top">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-line"></span>A seat in the story theatre</p>
+        <h1 id="hero-title">A little wonder.<br>A <em>big adventure.</em></h1>
+        <p class="hero-description">Meet four little heroes with a story to tell. Press play and step into their adventures.</p>
+        <button class="button button-primary hero-cta" type="button" data-story="superhero"><svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg>Let’s watch a story</button>
+        <div class="hero-footnote"><span class="mini-portraits" aria-hidden="true"><span class="mini-portrait"><span class="sprite sprite-lion"></span></span><span class="mini-portrait"><span class="sprite sprite-bee"></span></span><span class="mini-portrait"><span class="sprite sprite-turtle"></span></span></span><p>Four friends.<br><strong>So much to explore.</strong></p></div>
+      </div>
+      <div class="hero-art" aria-label="Sam the superhero above a glowing city at sunset">
+        <div class="hero-window">
+          <img class="hero-world" src="assets/superhero-world.webp" alt="A cinematic city at sunset with glowing rooftops" fetchpriority="high">
+          <div class="hero-world-shade"></div>
+          <div class="hero-stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="hero-character sprite sprite-hero" aria-hidden="true"></div>
+          <span class="feature-label">Now showing</span>
+          <div class="hero-feature-copy"><span>A story about kindness</span><h2>The Little<br>Superhero</h2></div>
+          <button class="feature-play" type="button" data-story="superhero" aria-label="Play The Little Superhero"><svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg></button>
+        </div>
+        <div class="hero-ticket" aria-hidden="true"><svg class="icon"><use href="#icon-spark"/></svg><span>Every hero<br>starts small.</span></div>
+        <div class="hero-caption"><span class="caption-rule"></span>One glowing necklace. One brave little heart.</div>
+      </div>
+    </section>
+    <section class="story-library wrap" id="stories" aria-labelledby="library-title">
+      <div class="section-heading"><div><p class="eyebrow">Your story collection</p><h2 id="library-title">Where shall we go?</h2></div><p>Pick a friend.<br>Let the story begin.</p></div>
+      <div class="book-grid">
+        <button class="story-card story-card-hero" type="button" data-story="superhero" aria-label="Watch The Little Superhero, a story about kindness">
+          <span class="book-cover"><img class="cover-world" src="assets/superhero-world.webp" alt="" loading="lazy"><span class="cover-shade"></span><span class="book-tag">Kindness</span><span class="cover-character sprite sprite-hero" aria-hidden="true"></span><span class="book-title">The Little<br><strong>Superhero</strong></span><span class="cover-play" aria-hidden="true"><svg class="icon"><use href="#icon-play"/></svg></span></span>
+          <span class="card-description">A small act. A super heart.</span><span class="card-action">Watch Sam’s story<svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg></span>
+        </button>
+        <button class="story-card story-card-lion" type="button" data-story="lion" aria-label="Watch Leo Finds His Roar, a story about courage">
+          <span class="book-cover"><img class="cover-world" src="assets/lion-world.webp" alt="" loading="lazy"><span class="cover-shade"></span><span class="book-tag">Courage</span><span class="cover-character sprite sprite-lion" aria-hidden="true"></span><span class="book-title">Leo Finds<br><strong>His Roar</strong></span><span class="cover-play" aria-hidden="true"><svg class="icon"><use href="#icon-play"/></svg></span></span>
+          <span class="card-description">A little lion. A brave new voice.</span><span class="card-action">Watch Leo’s story<svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg></span>
+        </button>
+        <button class="story-card story-card-garden" type="button" data-story="garden" aria-label="Watch Bella's Magical Garden, a story about caring">
+          <span class="book-cover"><img class="cover-world" src="assets/garden-world.webp" alt="" loading="lazy"><span class="cover-shade"></span><span class="book-tag">Caring</span><span class="cover-character sprite sprite-bee" aria-hidden="true"></span><span class="book-title">Bella’s Magical<br><strong>Garden</strong></span><span class="cover-play" aria-hidden="true"><svg class="icon"><use href="#icon-play"/></svg></span></span>
+          <span class="card-description">A tiny seed. A little care.</span><span class="card-action">Watch Bella’s story<svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg></span>
+        </button>
+        <button class="story-card story-card-ocean" type="button" data-story="ocean" aria-label="Watch The Ocean Adventure, a story about friendship">
+          <span class="book-cover"><img class="cover-world" src="assets/ocean-world.webp" alt="" loading="lazy"><span class="cover-shade"></span><span class="book-tag">Friendship</span><span class="cover-character sprite sprite-turtle" aria-hidden="true"></span><span class="book-title">The Ocean<br><strong>Adventure</strong></span><span class="cover-play" aria-hidden="true"><svg class="icon"><use href="#icon-play"/></svg></span></span>
+          <span class="card-description">A wide blue sea. A new friend.</span><span class="card-action">Watch Tilly’s story<svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg></span>
+        </button>
+      </div>
+    </section>
+    <section class="watch-together wrap" id="about" aria-labelledby="together-title">
+      <div class="together-heading"><span class="together-icon"><svg class="icon" aria-hidden="true"><use href="#icon-heart"/></svg></span><div><p class="eyebrow">A moment to share</p><h2 id="together-title">Watch. Listen. Talk together.</h2></div></div>
+      <div class="together-details"><p>Choose a story, turn on narration, and enjoy the adventure. Pause whenever a little voice has something to say.</p><div class="watch-features"><span><svg class="icon" aria-hidden="true"><use href="#icon-voice"/></svg>Optional narration</span><span><svg class="icon" aria-hidden="true"><use href="#icon-fullscreen"/></svg>Big-screen viewing</span><span><svg class="icon" aria-hidden="true"><use href="#icon-pause"/></svg>You set the pace</span></div></div>
+    </section>
+  </main>
+  <footer class="site-footer wrap"><a class="wordmark footer-wordmark" href="#top">wonder<span>tales</span><i aria-hidden="true"></i></a><p>Little stories for curious hearts.</p><a href="https://github.com/Fatima1964/HuashuMotionLab" target="_blank" rel="noopener noreferrer">About this project</a></footer>
+  <dialog id="theatre" class="theatre" aria-labelledby="player-title">
+    <div class="theatre-shell">
+      <header class="theatre-header"><div class="theatre-heading"><span class="theatre-kicker">Wonder Tales theatre</span><h2 id="player-title">The Little Superhero</h2></div><button id="close-theatre" class="icon-button close-theatre" type="button" aria-label="Close story and return to the library"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></header>
+      <div class="theatre-screen-wrap">
+        <div id="story-stage" class="story-stage" data-composition-id="film" data-start="0" data-width="1600" data-height="900" role="group" aria-label="Animated story scene">
+          <div id="scene-world" class="scene-world"></div><div class="scene-vignette" aria-hidden="true"></div>
+          <div class="scene-header"><span id="chapter-count" class="chapter-count">1 / 4</span><span id="chapter-title" class="chapter-title">A little hero</span></div>
+          <div id="loading-status" class="loading-status" role="status" hidden><span class="loading-spinner" aria-hidden="true"></span>Getting your story ready…</div>
+          <div id="player-error" class="player-error" role="alert" hidden></div>
+          <div class="story-caption-wrap"><p id="story-caption" class="story-caption" aria-live="polite" aria-atomic="true">Sam has a little necklace.</p></div>
+          <div id="story-end" class="story-end" hidden><div class="story-end-card"><svg class="end-spark icon" aria-hidden="true"><use href="#icon-spark"/></svg><p class="end-eyebrow">What a lovely adventure</p><h3>The end.<br><em>Until the next story.</em></h3><div class="end-actions"><button id="end-replay" class="button button-light" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-replay"/></svg>Watch again</button><button id="next-story" class="button button-primary" type="button">Next story</button></div><button id="end-library" class="text-button" type="button">Back to the story library</button></div></div>
+        </div>
+      </div>
+      <div class="theatre-controls">
+        <div class="timeline-row"><label class="sr-only" for="timeline">Story timeline</label><input id="timeline" type="range" min="0" max="32" step="0.01" value="0"><span id="time-display" class="time-display">0:00 / 0:32</span></div>
+        <div class="playback-row">
+          <div class="transport-controls"><button id="restart" class="icon-button" type="button" aria-label="Restart story" title="Restart story"><svg class="icon" aria-hidden="true"><use href="#icon-replay"/></svg></button><button id="previous-scene" class="icon-button" type="button" aria-label="Previous scene" title="Previous scene"><svg class="icon" aria-hidden="true"><use href="#icon-previous"/></svg></button><button id="play-pause" class="play-pause" type="button" aria-label="Pause story"><svg class="icon" aria-hidden="true"><use href="#icon-pause"/></svg><span>Pause</span></button><button id="next-scene" class="icon-button" type="button" aria-label="Next scene" title="Next scene"><svg class="icon" aria-hidden="true"><use href="#icon-next"/></svg></button></div>
+          <div id="scene-dots" class="scene-dots" aria-label="Story scenes"></div>
+          <div class="experience-controls"><button id="narration-toggle" class="control-toggle" type="button" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-voice"/></svg><span>Narration off</span></button><button id="sound-toggle" class="control-toggle" type="button" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-volume"/></svg><span>Sound off</span></button><button id="fullscreen-toggle" class="icon-button" type="button" aria-label="Enter full screen" title="Full screen"><svg class="icon" aria-hidden="true"><use href="#icon-fullscreen"/></svg></button></div>
+        </div>
+        <p class="keyboard-hint">Space to pause<span>·</span>Left and right keys to change scenes<span>·</span>Esc to close</p>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

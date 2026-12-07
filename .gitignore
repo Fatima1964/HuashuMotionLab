@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.netlify/
+.openai/
+.om/
+out/
+qa/
+.DS_Store

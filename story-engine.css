@@ -1,0 +1,43 @@
+/* The story world is a fixed composition. Its outer wrapper fits the player. */
+#scene-world { position:absolute; inset:0; overflow:hidden; isolation:isolate; }
+.engine-fit { position:absolute; width:1600px; height:900px; left:50%; top:50%; transform-origin:center; }
+.engine-camera { position:absolute; inset:0; width:1600px; height:900px; will-change:transform; }
+.engine-background { position:absolute; inset:-4%; width:108%; max-width:none; height:108%; object-fit:cover; user-select:none; -webkit-user-drag:none; }
+.engine-shade { position:absolute; inset:0; background:radial-gradient(ellipse at 50% 42%,transparent 36%,rgb(10 12 42 / .2) 100%); pointer-events:none; }
+.engine-atmosphere { position:absolute; inset:0; background:linear-gradient(115deg,transparent 20%,rgb(255 242 191 / .12) 45%,transparent 64%); mix-blend-mode:screen; pointer-events:none; }
+.engine-actor { position:absolute; width:700px; height:700px; transform-origin:50% 60%; will-change:transform,opacity; }
+.engine-sprite { position:absolute; inset:0; width:100%; height:100%; background-image:url('assets/characters.webp'); background-size:200% 200%; background-repeat:no-repeat; filter:drop-shadow(0 18px 15px rgb(15 21 43 / .14)); }
+.engine-sprite-alt { background-image:url('assets/character-poses.webp'); opacity:0; }
+.engine-sprite-action { background-image:url('assets/character-actions.webp'); opacity:0; }
+.engine-sprite-superhero { background-position:0 0; }
+.engine-sprite-lion { background-position:100% 0; }
+.engine-sprite-garden { background-position:0 100%; }
+.engine-sprite-ocean { background-position:100% 100%; transform:scaleX(-1); }
+.engine-shadow { position:absolute; width:280px; height:35px; border-radius:50%; background:radial-gradient(ellipse,rgb(18 25 42 / .3),transparent 70%); transform:translate(-50%,-50%); filter:blur(6px); }
+.engine-halo { position:absolute; width:500px; height:500px; border-radius:50%; background:radial-gradient(circle,rgb(255 246 185 / .75) 0, rgb(255 203 103 / .25) 28%,transparent 66%); mix-blend-mode:screen; transform:translate(-50%,-50%); opacity:0; }
+.engine-necklace { position:absolute; left:54%; top:37%; width:50px; height:50px; border-radius:50%; transform:translate(-50%,-50%); background:radial-gradient(circle,#fffdf0 0,#ffe8a0 14%,rgb(255 191 72 / .72) 25%,transparent 69%); mix-blend-mode:screen; opacity:0; }
+.engine-particle { position:absolute; width:9px; height:9px; border-radius:50%; pointer-events:none; background:radial-gradient(circle,#fffef3 12%,#ffdf93 44%,transparent 72%); box-shadow:0 0 10px rgb(255 219 127 / .26); }
+.engine-particle.ocean-particle { background:none; border:2px solid rgb(222 253 255 / .55); box-shadow:inset -3px -3px 3px rgb(233 255 255 / .24); }
+.engine-energy-ring { position:absolute; width:390px; height:390px; border:4px solid #ffe6a4; border-left-color:transparent; border-radius:50%; box-shadow:0 0 16px rgb(255 205 99 / .6),inset 0 0 14px rgb(255 205 99 / .4); mix-blend-mode:screen; opacity:0; }
+.engine-flash { position:absolute; inset:0; background:radial-gradient(circle at 50% 48%,#fffbdc,transparent 65%); mix-blend-mode:screen; opacity:0; pointer-events:none; }
+.engine-trail { position:absolute; width:100px; height:440px; background:linear-gradient(0deg,transparent, rgb(255 183 71 / .1) 45%,rgb(255 234 170 / .7) 96%,#fff9de); border-radius:50%; transform-origin:50% 0; filter:blur(14px); mix-blend-mode:screen; opacity:0; }
+.engine-roar-ring { position:absolute; width:145px; height:145px; border:4px solid rgb(255 246 205 / .8); border-radius:50%; opacity:0; box-shadow:0 0 16px rgb(255 217 111 / .23); }
+.engine-bird { position:absolute; width:65px; height:25px; fill:rgb(57 50 69 / .65); }
+.engine-flower { position:absolute; width:150px; height:240px; transform-origin:50% 100%; }
+.engine-stem { position:absolute; bottom:0; left:72px; width:8px; height:145px; border-radius:50%; background:linear-gradient(90deg,#40854b,#87bf62); }
+.engine-leaf { position:absolute; width:64px; height:27px; background:linear-gradient(15deg,#3b8752,#8bc87a); border-radius:0 90% 10% 90%; bottom:67px; left:16px; transform:rotate(20deg); box-shadow:inset 0 -3px 6px rgb(12 90 50 / .16); }
+.engine-leaf + .engine-leaf { left:79px; bottom:39px; transform:scaleX(-1) rotate(15deg); }
+.engine-flower-head { position:absolute; left:75px; top:45px; width:0; height:0; }
+.engine-petal { position:absolute; width:48px; height:68px; top:-61px; left:-24px; transform-origin:24px 61px; border-radius:60% 60% 45% 45%; background:radial-gradient(ellipse at 38% 27%,var(--petal-light,#ffd0e0),var(--petal,#ed759e) 78%); box-shadow:inset 0 0 12px rgb(255 255 255 / .35),0 3px 8px rgb(78 28 54 / .1); }
+.engine-flower-heart { position:absolute; width:43px; height:43px; top:-22px; left:-22px; background:radial-gradient(circle at 35% 30%,#fff5af,#eab33a 85%); border-radius:50%; box-shadow:0 3px 8px rgb(126 69 14 / .22); }
+.engine-drop { position:absolute; width:12px; height:22px; background:linear-gradient(120deg,#eaffff,#74d6e4); border-radius:70% 30% 65% 35%; transform:rotate(25deg); box-shadow:0 0 8px rgb(255 255 255 / .3); opacity:0; }
+.engine-fish { position:absolute; width:130px; height:85px; transform-origin:50% 50%; filter:drop-shadow(0 8px 10px rgb(5 44 70 / .15)); }
+.engine-fish svg { display:block; width:100%; height:100%; overflow:visible; }
+.engine-light-rays { position:absolute; inset:-20%; background:repeating-conic-gradient(from -22deg at 50% -10%, transparent 0deg 12deg, rgb(217 250 255 / .08) 13deg 17deg,transparent 18deg 25deg); mix-blend-mode:screen; pointer-events:none; }
+.engine-dust { position:absolute; inset:0; pointer-events:none; opacity:.3; background-image:radial-gradient(circle,#fffbc8 1px,transparent 2px); background-size:110px 110px; mask-image:linear-gradient(transparent,#000,transparent); }
+#scene-dots { display:flex; align-items:center; justify-content:center; gap:7px; }
+#scene-dots .scene-dot { width:32px; height:32px; min-width:32px; padding:0; display:grid; place-items:center; border:1px solid rgb(255 255 255 / .23); border-radius:50%; background:rgb(255 255 255 / .04); color:rgb(255 255 255 / .76); font-family:inherit; font-weight:600; font-size:13px; line-height:1; cursor:pointer; transition:background .15s,color .15s,border-color .15s; }
+#scene-dots .scene-dot:hover { background:rgb(255 255 255 / .15); color:#fff; }
+#scene-dots .scene-dot.is-active { background:#f3b4a0; color:#251e3b; border-color:#f3b4a0; box-shadow:0 0 0 3px rgb(243 180 160 / .12); }
+#scene-dots .scene-dot:focus-visible { outline:3px solid #b7c6ff; outline-offset:3px; }
+@media (prefers-reduced-motion:reduce) { .engine-camera,.engine-actor { will-change:auto; } }
